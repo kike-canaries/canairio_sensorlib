@@ -157,6 +157,8 @@ class Sensors {
 
   void setSampleTime(int seconds);
 
+  int getSampleTime() const;
+
   void setOnDataCallBack(voidCbFn cb);
 
   void setOnErrorCallBack(errorCbFn cb);
