@@ -23,36 +23,27 @@ Sensors::Sensors()
       dataReady(false),
       sensors_registered_count(0),
       units_registered_count(0),
-      current_unit(0),
-      _uart(*this),
-      _sps30(*this),
-      _gcja5(*this),
-      _scd30(*this),
-      _scd4x(*this),
-      _sen5x(*this),
-      _sgp41(*this),
-      _am2320(*this),
-      _sht31(*this),
-      _bme280(*this),
-      _bmp280(*this),
-      _bme680(*this),
-      _ahtxx(*this),
-      _dfrCo(*this),
-      _dfrNh3(*this),
-      _dfrNo2(*this),
-      _dfrO3(*this),
-      _noise(*this),
-      _geiger(*this) {
+      current_unit(0) {
   resetSensorsRegister();
   resetUnitsRegister();
 }
 
 Sensors::~Sensors() {
+#if SLIB_HAS_CM1106
   if (cm1106) delete cm1106;
+#endif
+#if SLIB_HAS_SAIRS8
   if (s8) delete s8;
+#endif
+#if SLIB_HAS_IKEAVK
   if (pm1006) delete pm1006;
+#endif
+#if SLIB_HAS_PM5003T
   if (pm5003t) delete pm5003t;
+#endif
+#if SLIB_HAS_CAJOE
   if (rad) delete rad;
+#endif
 }
 
 /**
@@ -60,7 +51,9 @@ Sensors::~Sensors() {
  * All sensors are read here, please call it on main loop.
  */
 void Sensors::loop() {
+#if SLIB_HAS_NOISE
   _noise.service();
+#endif
   static uint32_t pmLoopTimeStamp = 0;  // timestamp for sensor loop check data
   if ((millis() - pmLoopTimeStamp >
        sample_time * (uint32_t)1000)) {  // sample time for each capture
@@ -95,32 +88,69 @@ bool Sensors::readAllSensors() {
     DEBUG("-->[SLIB] UART data ready \t:", dataReady ? "true" : "false");
   }
 
-#ifdef AG_OPENAIR
+#if defined(AG_OPENAIR) && SLIB_HAS_SAIRS8
   _uart.readS8();
 #endif
 
   enableWire1();
 
+#if SLIB_HAS_SCD30
   _scd30.read();
+#endif
+#if SLIB_HAS_GCJA5
   _gcja5.read();
+#endif
+#if SLIB_HAS_SCD4X
   _scd4x.read();
-  if (!_sps30.read()) {
-    _sen5x.read();
-  }
+#endif
+  bool pmRead = false;
+#if SLIB_HAS_SPS30
+  pmRead = _sps30.read();
+#endif
+#if SLIB_HAS_SEN5X
+  if (!pmRead) _sen5x.read();
+#endif
+  (void)pmRead;
+#if SLIB_HAS_AM232X
   _am2320.read();
+#endif
+#if SLIB_HAS_SHT31
   _sht31.read();
+#endif
+#if SLIB_HAS_BME280
   _bme280.read();
+#endif
+#if SLIB_HAS_BMP280
   _bmp280.read();
+#endif
+#if SLIB_HAS_BME680
   _bme680.read();
+#endif
+#if SLIB_HAS_AHTXX
   _ahtxx.read();
+#endif
+#if SLIB_HAS_DFRCO
   _dfrCo.read();
+#endif
+#if SLIB_HAS_DFRNH3
   _dfrNh3.read();
+#endif
+#if SLIB_HAS_DFRNO2
   _dfrNo2.read();
+#endif
+#if SLIB_HAS_DFRO3
   _dfrO3.read();
+#endif
+#if SLIB_HAS_CAJOE
   _geiger.read();
+#endif
+#if SLIB_HAS_SGP41
   _sgp41.read();
+#endif
 
+#if SLIB_HAS_NOISE
   _noise.read();
+#endif
 
 #ifdef DHT11_ENABLED
   _dht11.read();
@@ -145,7 +175,9 @@ bool Sensors::readAllSensors() {
 void Sensors::init(u_int pms_type, int pms_rx, int pms_tx) {
   // cleanup previous UART sensors and serial state (in case of re-init)
   _uart.reset();
+#if SLIB_HAS_CAJOE
   _geiger.detach();
+#endif
 
 // override with debug INFO level (>=3)
 #ifdef CORE_DEBUG_LEVEL
@@ -169,30 +201,65 @@ void Sensors::init(u_int pms_type, int pms_rx, int pms_tx) {
     DEBUG("-->[SLIB] UART sensors detected\t:", "0");
   }
 
-#ifdef AG_OPENAIR
+#if defined(AG_OPENAIR) && SLIB_HAS_SAIRS8
   _uart.beginS8();
 #endif
 
   startI2C();
+#if SLIB_HAS_SCD30
   _scd30.begin();
+#endif
+#if SLIB_HAS_GCJA5
   _gcja5.begin();
+#endif
+#if SLIB_HAS_SCD4X
   _scd4x.begin();
-  if (!_sps30.begin()) {
-    _sen5x.begin();
-  }
+#endif
+  bool pmFound = false;
+#if SLIB_HAS_SPS30
+  pmFound = _sps30.begin();
+#endif
+#if SLIB_HAS_SEN5X
+  if (!pmFound) _sen5x.begin();
+#endif
+  (void)pmFound;
+#if SLIB_HAS_BMP280
   _bmp280.begin();
+#endif
+#if SLIB_HAS_BME280
   _bme280.begin();
+#endif
+#if SLIB_HAS_BME680
   _bme680.begin();
+#endif
+#if SLIB_HAS_AM232X
   _am2320.begin();
+#endif
+#if SLIB_HAS_SHT31
   _sht31.begin();
+#endif
+#if SLIB_HAS_AHTXX
   _ahtxx.begin();
+#endif
+#if SLIB_HAS_DFRCO
   _dfrCo.begin();
+#endif
+#if SLIB_HAS_DFRNH3
   _dfrNh3.begin();
+#endif
+#if SLIB_HAS_DFRNO2
   _dfrNo2.begin();
+#endif
+#if SLIB_HAS_DFRO3
   _dfrO3.begin();
+#endif
+#if SLIB_HAS_SGP41
   _sgp41.begin();
+#endif
 
+#if SLIB_HAS_NOISE
   _noise.begin();
+#endif
 
 #ifdef DHT11_ENABLED
   _dht11.begin();
@@ -205,10 +272,12 @@ void Sensors::init(u_int pms_type, int pms_rx, int pms_tx) {
 void Sensors::setSampleTime(int seconds) {
   sample_time = seconds;
   if (devmode) Serial.println("-->[SLIB] new sample time\t: " + String(seconds));
+#if SLIB_HAS_SCD30
   if (isSensorRegistered(SENSORS::SSCD30)) {
     scd30.setMeasurementInterval(seconds);
     if (devmode) Serial.println("-->[SLIB] SCD30 interval time\t: " + String(seconds));
   }
+#endif
 }
 
 /// get loop time interval for each sensor sample (seconds)
@@ -222,22 +291,31 @@ int Sensors::getSampleTime() const { return sample_time; }
  * Please see the documentation of each sensor for more information.
  */
 void Sensors::setCO2RecalibrationFactor(int ppmValue) {
+#if SLIB_HAS_SCD30
   if (isSensorRegistered(SENSORS::SSCD30)) {
     Serial.println("-->[SLIB] SCD30 calibration to\t: " + String(ppmValue));
     scd30.forceRecalibrationWithReference(ppmValue);
   }
+#endif
+#if SLIB_HAS_CM1106
   if (isSensorRegistered(SENSORS::SCM1106)) {
     Serial.println("-->[SLIB] CM1106 calibration to\t: " + String(ppmValue));
     cm1106->start_calibration(ppmValue);
   }
+#endif
+#if SLIB_HAS_MHZ19
   if (isSensorRegistered(SENSORS::SMHZ19)) {
     Serial.println("-->[SLIB] MH-Z19 calibration to\t: " + String(ppmValue));
     mhz19.calibrate();
   }
+#endif
+#if SLIB_HAS_SAIRS8
   if (isSensorRegistered(SENSORS::SAIRS8)) {
     Serial.println("-->[SLIB] SAIRS8 calibration to\t: " + String(ppmValue));
     if (s8->manual_calibration()) Serial.println("-->[SLIB] S8 calibration ready.");
   }
+#endif
+#if SLIB_HAS_SCD4X
   if (isSensorRegistered(SENSORS::SSCD4X)) {
     Serial.println("-->[SLIB] SCD4x calibration to\t: " + String(ppmValue));
     uint16_t frcCorrection = 0;
@@ -249,6 +327,7 @@ void Sensors::setCO2RecalibrationFactor(int ppmValue) {
     delay(50);
     scd4x.startPeriodicMeasurement();
   }
+#endif
 }
 
 /**
@@ -272,14 +351,21 @@ void Sensors::setCO2RecalibrationFactor(int ppmValue) {
  *        measurement.
  */
 void Sensors::setAutoSelfCalibration(bool enable, uint16_t singleShotIntervalSecs) {
+  (void)enable;
+  (void)singleShotIntervalSecs;
+#if SLIB_HAS_SCD30
   if (isSensorRegistered(SENSORS::SSCD30)) {
     DEBUG("-->[SLIB] SCD30 auto self-calibration\t:", enable ? "ON" : "OFF");
     scd30.selfCalibrationEnabled(enable);
   }
+#endif
+#if SLIB_HAS_MHZ19
   if (isSensorRegistered(SENSORS::SMHZ19)) {
     DEBUG("-->[SLIB] MH-Z19 auto baseline (ABC)\t:", enable ? "ON" : "OFF");
     mhz19.autoCalibration(enable);
   }
+#endif
+#if SLIB_HAS_SCD4X
   if (isSensorRegistered(SENSORS::SSCD4X)) {
     uint16_t wantAsc = enable ? 1 : 0;
     uint16_t wantInit = 44, wantStd = 156;  // hours, datasheet defaults
@@ -311,6 +397,7 @@ void Sensors::setAutoSelfCalibration(bool enable, uint16_t singleShotIntervalSec
     delay(50);
     scd4x.startPeriodicMeasurement();
   }
+#endif
 }
 
 /**
@@ -324,9 +411,12 @@ void Sensors::setCO2AltitudeOffset(float altitude) {
   this->altoffset = altitude;
   this->hpa = hpaCalculation(altitude);  // hPa hectopascal calculation based on altitude
 
+#if SLIB_HAS_SCD30
   if (isSensorRegistered(SENSORS::SSCD30)) {
     _scd30.setAltitudeOffset(altoffset);
   }
+#endif
+#if SLIB_HAS_SCD4X
   if (isSensorRegistered(SENSORS::SSCD4X)) {
     scd4x.stopPeriodicMeasurement();
     delay(510);
@@ -334,6 +424,7 @@ void Sensors::setCO2AltitudeOffset(float altitude) {
     delay(100);
     scd4x.startPeriodicMeasurement();
   }
+#endif
 }
 
 /**
@@ -493,9 +584,15 @@ float Sensors::getTOffset() const { return toffset; }
  */
 void Sensors::setTempOffset(float offset) {
   toffset = offset;
+#if SLIB_HAS_SCD30
   _scd30.setTempOffset(toffset * 100);
+#endif
+#if SLIB_HAS_SCD4X
   _scd4x.setTempOffset(toffset);
+#endif
+#if SLIB_HAS_SEN5X
   _sen5x.setTempOffset(toffset);
+#endif
 }
 
 /**
@@ -505,12 +602,16 @@ void Sensors::setTempOffset(float offset) {
  */
 float Sensors::getTempOffset() const {
   float toffset = 0.0;
+#if SLIB_HAS_SCD30
   if (isSensorRegistered(SENSORS::SSCD30)) {
     toffset = _scd30.getTempOffset();
   }
+#endif
+#if SLIB_HAS_SCD4X
   if (isSensorRegistered(SENSORS::SSCD4X)) {
     toffset = _scd4x.getTempOffset();
   }
+#endif
   return toffset;
 }
 

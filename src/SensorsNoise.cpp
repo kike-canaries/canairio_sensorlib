@@ -21,10 +21,27 @@ float Sensors::getNoiseLn() const { return noiseLnValue; }
 
 float Sensors::getNoiseLden() const { return noiseLdenValue; }
 
-bool Sensors::sendNoiseSensorTime(uint32_t unixTime) { return _noise.sendTime(unixTime); }
+bool Sensors::sendNoiseSensorTime(uint32_t unixTime) {
+#if SLIB_HAS_NOISE
+  return _noise.sendTime(unixTime);
+#else
+  (void)unixTime;
+  return false;
+#endif
+}
 
-bool Sensors::syncNoiseSensorTime() { return _noise.syncTime(); }
+bool Sensors::syncNoiseSensorTime() {
+#if SLIB_HAS_NOISE
+  return _noise.syncTime();
+#else
+  return false;
+#endif
+}
 
 void Sensors::setNoiseSensorTimeSyncInterval(uint32_t intervalMs) {
+#if SLIB_HAS_NOISE
   _noise.setTimeSyncInterval(intervalMs);
+#else
+  (void)intervalMs;
+#endif
 }

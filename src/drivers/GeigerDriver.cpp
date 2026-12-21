@@ -2,6 +2,7 @@
 
 #include "../Sensors.hpp"
 
+#if SLIB_HAS_CAJOE
 bool GeigerDriver::enable(int gpio) {
   _sensors.sensorAnnounce(SENSORS::SCAJOE);
   if (gpio < 0) {
@@ -43,3 +44,4 @@ uint32_t GeigerDriver::cpm() const { return _sensors.rad != nullptr ? _sensors.r
 float GeigerDriver::microSievertHour() const {
   return _sensors.rad != nullptr ? _sensors.rad->getUSvh() : 0.0f;
 }
+#endif  // SLIB_HAS_CAJOE

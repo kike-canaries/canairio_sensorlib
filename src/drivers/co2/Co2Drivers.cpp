@@ -5,6 +5,7 @@
 
 #include "../../Sensors.hpp"
 
+#if SLIB_HAS_SCD30
 bool Scd30Driver::begin() {
   _sensors.sensorAnnounce(SENSORS::SSCD30);
 #ifndef Wire1
@@ -79,7 +80,9 @@ void Scd30Driver::setAltitudeOffset(float offset) {
     _sensors.scd30.setAltitudeOffset(uint16_t(offset));
   }
 }
+#endif  // SLIB_HAS_SCD30
 
+#if SLIB_HAS_SCD4X
 bool Scd4xDriver::begin() {
   _sensors.sensorAnnounce(SENSORS::SSCD4X);
   float tTemperatureOffset, offsetDifference;
@@ -163,7 +166,9 @@ void Scd4xDriver::setAltitudeOffset(float offset) {
     _sensors.scd4x.startPeriodicMeasurement();
   }
 }
+#endif  // SLIB_HAS_SCD4X
 
+#if SLIB_HAS_SEN5X
 bool Sen5xDriver::begin() {
   _sensors.sensorAnnounce(SENSORS::SSEN5X);
   _sensors.sen5x.begin(Wire);
@@ -236,7 +241,9 @@ void Sen5xDriver::setTempOffset(float offset) {
     _sensors.sen5x.startMeasurement();
   }
 }
+#endif  // SLIB_HAS_SEN5X
 
+#if SLIB_HAS_SGP41
 bool Sgp41Driver::begin() {
   _sensors.sensorAnnounce(SENSORS::SSGP41);
   uint16_t error;
@@ -290,3 +297,4 @@ bool Sgp41Driver::read() {
   _sensors.unitRegister(UNIT::NOXI);
   return true;
 }
+#endif  // SLIB_HAS_SGP41

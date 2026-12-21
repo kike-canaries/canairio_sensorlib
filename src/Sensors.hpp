@@ -34,6 +34,7 @@
 
 #define CSL_VERSION "0.7.7"
 #define CSL_REVISION 386
+#include "SensorsConfig.hpp"
 #include "SensorsTypes.hpp"
 #include "drivers/GeigerDriver.h"
 #include "drivers/NoiseSensorDriver.h"
@@ -70,15 +71,19 @@ class Sensors {
   /// Altitude hpa calculation
   float hpa = 0.0;
 
+#if SLIB_HAS_SPS30
   /// Sensirion dust SPS30 library
   SPS30 sps30;
+#endif
 
+#if SLIB_HAS_SGP41
   /// Sensirion sgp41 library (Rh, T, Voc, Nox)
   SensirionI2CSgp41 sgp41;
   uint8_t conditioning_s = 10;
   /// Sensirion gas index algorithms for SGP41 raw signal processing
   VOCGasIndexAlgorithm vocAlgorithm{1.0f};
   NOxGasIndexAlgorithm noxAlgorithm;
+#endif
 
   /// only detect i2c sensors flag
   bool i2conly;
@@ -87,53 +92,83 @@ class Sensors {
    * I2C sensors:
    ****************************************/
 
+#if SLIB_HAS_AM232X
   /// AM2320 object (Humidity and temperature)
   AM232X am2320;
+#endif
+#if SLIB_HAS_BME280
   /// BME280 object (Humidity, Pressure, Altitude and Temperature)
   Adafruit_BME280 bme280;
+#endif
+#if SLIB_HAS_BMP280
   /// BMP280 object (Humidity, Pressure, Altitude and Temperature)
   Adafruit_BMP280 bmp280;
+#endif
+#if SLIB_HAS_BME680
   /// BME680 object (Humidity, Gas, IAQ, Pressure, Altitude and Temperature)
   Adafruit_BME680 bme680;
+#endif
+#if SLIB_HAS_AHTXX
   /// AHTXX sensors object
   AHTxx aht10;
+#endif
+#if SLIB_HAS_SHT31
   /// SHT31 object (Humidity and temperature)
   Adafruit_SHT31 sht31;
+#endif
 
 #ifdef DHT11_ENABLED
   /// @deprecated DHT sensor variable
   float dhthumi, dhttemp;
 #endif
+#if SLIB_HAS_MHZ19
   /// Mhz19 object sensor
   MHZ19 mhz19;
+#endif
+#if SLIB_HAS_SCD30
   /// SCD30 object sensor
   Adafruit_SCD30 scd30;
+#endif
   /// CM1106 UART main object sensor
   CM1106_UART *cm1106;
   /// CM1106 UART main variable
   CM1106_sensor cm1106sensor;
   /// CM1106 UART calibration object
   CM1106_ABC abc;
+#if SLIB_HAS_GCJA5
   /// Panasonic SN-GCJA5 object sensor
   SFE_PARTICLE_SENSOR pmGCJA5;
+#endif
   /// SenseAir S8 CO2 object sensor
   S8_UART *s8;
   /// SenseAir S8 CO2 object sensor
   S8_sensor s8sensor;
+#if SLIB_HAS_SCD4X
   /// SCD4x object sensor
   SensirionI2CScd4x scd4x;
+#endif
+#if SLIB_HAS_SEN5X
   // SEN5x sensor PM
   SensirionI2CSen5x sen5x;
+#endif
   /// IKEA Vindriktn object sensor
   PM1006 *pm1006;
+#if SLIB_HAS_DFRCO
   /// DFRobot gravity CO object sensor addr 0x78
   DFRobot_GAS_I2C dfrCO;
+#endif
+#if SLIB_HAS_DFRNH3
   /// DFRobot gravity NH3 object sensor addr 0x7A
   DFRobot_GAS_I2C dfrNH3;
+#endif
+#if SLIB_HAS_DFRNO2
   /// DFRobot gravity NO2 object sensor add 0x7B
   DFRobot_GAS_I2C dfrNO2;
+#endif
+#if SLIB_HAS_DFRO3
   /// DFRobot gravity O3 object sensor add 0x79
   DFRobot_GAS_I2C dfrO3;
+#endif
   /// Geiger CAJOE object sensor
   GEIGER *rad;
   /// PMS5003T Plantower with T&H of Airgradient
@@ -460,27 +495,63 @@ class Sensors {
   friend class GeigerDriver;
 
   // Drivers (declaration order is the read/init order used by Sensors).
-  UartDriver _uart;
-  Sps30Driver _sps30;
-  Gcja5Driver _gcja5;
-  Scd30Driver _scd30;
-  Scd4xDriver _scd4x;
-  Sen5xDriver _sen5x;
-  Sgp41Driver _sgp41;
-  Am2320Driver _am2320;
-  Sht31Driver _sht31;
-  Bme280Driver _bme280;
-  Bmp280Driver _bmp280;
-  Bme680Driver _bme680;
-  AhtxxDriver _ahtxx;
-  DfrobotCoDriver _dfrCo;
-  DfrobotNh3Driver _dfrNh3;
-  DfrobotNo2Driver _dfrNo2;
-  DfrobotO3Driver _dfrO3;
-  NoiseSensorDriver _noise;
-  GeigerDriver _geiger;
+  UartDriver _uart{*this};
+#if SLIB_HAS_SPS30
+  Sps30Driver _sps30{*this};
+#endif
+#if SLIB_HAS_GCJA5
+  Gcja5Driver _gcja5{*this};
+#endif
+#if SLIB_HAS_SCD30
+  Scd30Driver _scd30{*this};
+#endif
+#if SLIB_HAS_SCD4X
+  Scd4xDriver _scd4x{*this};
+#endif
+#if SLIB_HAS_SEN5X
+  Sen5xDriver _sen5x{*this};
+#endif
+#if SLIB_HAS_SGP41
+  Sgp41Driver _sgp41{*this};
+#endif
+#if SLIB_HAS_AM232X
+  Am2320Driver _am2320{*this};
+#endif
+#if SLIB_HAS_SHT31
+  Sht31Driver _sht31{*this};
+#endif
+#if SLIB_HAS_BME280
+  Bme280Driver _bme280{*this};
+#endif
+#if SLIB_HAS_BMP280
+  Bmp280Driver _bmp280{*this};
+#endif
+#if SLIB_HAS_BME680
+  Bme680Driver _bme680{*this};
+#endif
+#if SLIB_HAS_AHTXX
+  AhtxxDriver _ahtxx{*this};
+#endif
+#if SLIB_HAS_DFRCO
+  DfrobotCoDriver _dfrCo{*this};
+#endif
+#if SLIB_HAS_DFRNH3
+  DfrobotNh3Driver _dfrNh3{*this};
+#endif
+#if SLIB_HAS_DFRNO2
+  DfrobotNo2Driver _dfrNo2{*this};
+#endif
+#if SLIB_HAS_DFRO3
+  DfrobotO3Driver _dfrO3{*this};
+#endif
+#if SLIB_HAS_NOISE
+  NoiseSensorDriver _noise{*this};
+#endif
+#if SLIB_HAS_CAJOE
+  GeigerDriver _geiger{*this};
+#endif
 #ifdef DHT11_ENABLED
-  Dht11Driver _dht11;
+  Dht11Driver _dht11{*this};
 #endif
 
   // @todo use DEBUG_ESP_PORT ?

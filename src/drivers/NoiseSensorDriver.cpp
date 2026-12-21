@@ -7,6 +7,7 @@
 
 #include "../Sensors.hpp"
 
+#if SLIB_HAS_NOISE
 bool NoiseSensorDriver::begin() {
   autoDetect();
   return enabled();
@@ -414,3 +415,4 @@ void NoiseSensorDriver::initWire() {
   _sensors.noiseWire = &Wire;
   _sensors.noiseWireReady = true;
 }
+#endif  // SLIB_HAS_NOISE

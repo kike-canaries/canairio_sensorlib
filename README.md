@@ -240,6 +240,31 @@ Without a `TZ` the node gets UTC and its Ld/Le/Ln/Lden are shifted by the zone o
 
 The library resends the clock when the local offset changes (daylight saving) and when the node reports it lost it (a reboot).
 
+## Compile-time sensor selection
+
+By default every supported sensor is built in. To save flash, leave out the drivers your device does not use with build flags. A driver that is left out is not linked: its sensor is never detected, its public object (for example `sensors.scd30`) does not exist, and its getters keep their default values.
+
+Leave some sensors out:
+
+```ini
+build_flags =
+  -D SLIB_DISABLE_SPS30
+  -D SLIB_DISABLE_SEN5X
+```
+
+Or build only the sensors you list:
+
+```ini
+build_flags =
+  -D SLIB_SELECT_SENSORS
+  -D SLIB_ENABLE_SCD4X
+  -D SLIB_ENABLE_BME280
+```
+
+Names: `SCD30`, `SCD4X`, `SEN5X`, `SGP41`, `SPS30`, `GCJA5`, `AM232X`, `SHT31`, `BME280`, `BMP280`, `BME680`, `AHTXX`, `DFRCO`, `DFRNH3`, `DFRNO2`, `DFRO3`, `NOISE`, `CAJOE` (Geiger), `MHZ19`, `CM1106`, `SAIRS8`, `PMS` (generic UART PM: Plantower, Honeywell), `SDS011`, `IKEAVK`, `PM5003T`. `SPS30` and `GCJA5` cover both their I2C and UART versions. The DHT sensors keep their `DHT11_ENABLED` flag. See [SensorsConfig.hpp](src/SensorsConfig.hpp).
+
+As a reference, on an ESP32 sketch that reads all sensors, the full library takes about 114 KB of flash; building only the CO2 sensors (SCD30, SCD4x, MH-Z19, CM1106 and SenseAir S8) saves about 89 KB.
+
 ## Multivariable demo
 
 In this [demo](https://www.youtube.com/watch?v=-5Va47Bap48) on two different devices with multiple sensors, you can choose the possible sub sensors units or variables:
@@ -448,6 +473,7 @@ Also you can make a donation, become a patron, or buy a device:
 - [x] New IKEA VINDSTYRKA device support
 - [x] Sea level setting for Pressure sensors and others
 - [x] Support for second UART port
+- [x] Compile-time sensor selection to save flash
 
 # Projects using this Library
 

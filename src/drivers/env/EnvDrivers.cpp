@@ -20,6 +20,7 @@ static bool dhtIsReady(Sensors &s, float *temperature, float *humidity) {
 }
 #endif
 
+#if SLIB_HAS_AM232X
 bool Am2320Driver::begin() {
   _sensors.sensorAnnounce(SENSORS::SAM232X);
 #ifndef Wire1
@@ -55,7 +56,9 @@ bool Am2320Driver::read() {
   }
   return updated;
 }
+#endif  // SLIB_HAS_AM232X
 
+#if SLIB_HAS_BME280
 bool Bme280Driver::begin() {
   _sensors.sensorAnnounce(SENSORS::SBME280);
 #ifndef Wire1
@@ -87,7 +90,9 @@ bool Bme280Driver::read() {
   _sensors.unitRegister(UNIT::ALT);
   return true;
 }
+#endif  // SLIB_HAS_BME280
 
+#if SLIB_HAS_BMP280
 bool Bmp280Driver::begin() {
   _sensors.sensorAnnounce(SENSORS::SBMP280);
 #ifndef Wire1
@@ -129,7 +134,9 @@ bool Bmp280Driver::read() {
   _sensors.unitRegister(UNIT::ALT);
   return true;
 }
+#endif  // SLIB_HAS_BMP280
 
+#if SLIB_HAS_BME680
 bool Bme680Driver::begin() {
   _sensors.sensorAnnounce(SENSORS::SBME680);
 #ifndef Wire1
@@ -167,7 +174,9 @@ bool Bme680Driver::read() {
   _sensors.unitRegister(UNIT::ALT);
   return true;
 }
+#endif  // SLIB_HAS_BME680
 
+#if SLIB_HAS_AHTXX
 bool AhtxxDriver::begin() {
   _sensors.sensorAnnounce(SENSORS::SAHTXX);
   // TODO: this sensor only works in Wire0
@@ -195,7 +204,9 @@ bool AhtxxDriver::read() {
   _sensors.unitRegister(UNIT::HUM);
   return true;
 }
+#endif  // SLIB_HAS_AHTXX
 
+#if SLIB_HAS_SHT31
 bool Sht31Driver::begin() {
   _sensors.sensorAnnounce(SENSORS::SSHT31);
   _sensors.sht31 = Adafruit_SHT31();
@@ -227,6 +238,7 @@ bool Sht31Driver::read() {
   }
   return updated;
 }
+#endif  // SLIB_HAS_SHT31
 
 #ifdef DHT11_ENABLED
 bool Dht11Driver::begin() {
