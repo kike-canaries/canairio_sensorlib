@@ -112,7 +112,12 @@ bool Scd4xDriver::read() {
   if (!_sensors.isSensorRegistered(SENSORS::SSCD4X)) return false;
   uint16_t tCO2 = 0;
   float tCO2temp, tCO2humi = 0;
-  uint16_t error = _sensors.scd4x.readMeasurement(tCO2, tCO2temp, tCO2humi);
+  // Read only when a new sample is available: reading an empty buffer returns an
+  // error (NACK) and costs a bus transaction for nothing.
+  bool sensorDataReady = false;
+  uint16_t error = _sensors.scd4x.getDataReadyFlag(sensorDataReady);
+  if (error || !sensorDataReady) return false;
+  error = _sensors.scd4x.readMeasurement(tCO2, tCO2temp, tCO2humi);
   if (error) return false;
   _sensors.CO2Val = tCO2;
   _sensors.CO2humi = tCO2humi;
