@@ -211,6 +211,9 @@ void Sensors::setSampleTime(int seconds) {
   }
 }
 
+/// get loop time interval for each sensor sample (seconds)
+int Sensors::getSampleTime() const { return sample_time; }
+
 /**
  * @brief set CO2 recalibration PPM value (400 to 2000)
  * @param ppmValue the ppm value to set, normally 400.
