@@ -21,6 +21,7 @@ bool UartDriver::read() { return pmSensorRead(); }
 
 bool UartDriver::enabled() const { return _sensors.isUARTSensorConfigured(); }
 
+#if SLIB_HAS_SAIRS8
 bool UartDriver::beginS8() {
   _sensors.sensorAnnounce(SENSORS::SAIRS8);
   if (senseAirS8Init()) {
@@ -29,34 +30,46 @@ bool UartDriver::beginS8() {
   }
   return false;
 }
+#endif
 
+#if SLIB_HAS_SAIRS8
 bool UartDriver::readS8() { return senseAirS8Read(); }
 
 void UartDriver::flush() {
   if (_sensors._serial != nullptr) _sensors._serial->flush();
 }
+#endif
 
 void UartDriver::reset() {
+#if SLIB_HAS_CM1106
   if (_sensors.cm1106 != nullptr) {
     delete _sensors.cm1106;
     _sensors.cm1106 = nullptr;
   }
+#endif
+#if SLIB_HAS_SAIRS8
   if (_sensors.s8 != nullptr) {
     delete _sensors.s8;
     _sensors.s8 = nullptr;
   }
+#endif
+#if SLIB_HAS_IKEAVK
   if (_sensors.pm1006 != nullptr) {
     delete _sensors.pm1006;
     _sensors.pm1006 = nullptr;
   }
+#endif
+#if SLIB_HAS_PM5003T
   if (_sensors.pm5003t != nullptr) {
     delete _sensors.pm5003t;
     _sensors.pm5003t = nullptr;
   }
+#endif
   _sensors.s8_uart2 = false;
   _sensors._serial2 = nullptr;
 }
 
+#if SLIB_HAS_PMS
 /**
  *  @brief PMS sensor generic read. Supported: Honeywell & Plantower sensors
  *  @return true if header and sensor data is right.
@@ -83,7 +96,9 @@ bool UartDriver::pmGenericRead() {
   }
   return false;
 }
+#endif
 
+#if SLIB_HAS_GCJA5
 /**
  *  @brief Panasonic GCJA5 particulate meter sensor read.
  *  @return true if header and sensor data is right.
@@ -110,7 +125,9 @@ bool UartDriver::pmGCJA5Read() {
   }
   return false;
 }
+#endif
 
+#if SLIB_HAS_SDS011
 /**
  *  @brief Nova SDS011 particulate meter sensor read.
  *  @return true if header and sensor data is right.
@@ -137,7 +154,9 @@ bool UartDriver::pmSDS011Read() {
   }
   return false;
 }
+#endif
 
+#if SLIB_HAS_IKEAVK
 bool UartDriver::pm1006Read() {
   uint16_t pm2_5;
   if (_sensors.pm1006->read_pm25(&pm2_5)) {
@@ -147,7 +166,9 @@ bool UartDriver::pm1006Read() {
   }
   return false;
 }
+#endif
 
+#if SLIB_HAS_PM5003T
 bool UartDriver::pm5003TRead() {
   if (!_sensors.isSensorRegistered(SENSORS::P5003T)) return false;
   _sensors.pm5003t->handle();
@@ -163,6 +184,7 @@ bool UartDriver::pm5003TRead() {
   _sensors.unitRegister(UNIT::TEMP);
   return true;
 }
+#endif
 
 /**
  * @brief PMSensor Serial read to basic string
@@ -184,6 +206,7 @@ String UartDriver::hwSerialRead(unsigned int length_buffer) {
   return txtMsg;
 }
 
+#if SLIB_HAS_MHZ19
 bool UartDriver::CO2Mhz19Read() {
   _sensors.CO2Val = _sensors.mhz19.getCO2();  // Request CO2 (as ppm)
   _sensors.CO2temp =
@@ -198,7 +221,9 @@ bool UartDriver::CO2Mhz19Read() {
   }
   return false;
 }
+#endif
 
+#if SLIB_HAS_CM1106
 bool UartDriver::CO2CM1106Read() {
   _sensors.CO2Val = _sensors.cm1106->get_co2();
   if (_sensors.CO2Val > 0) {
@@ -210,7 +235,9 @@ bool UartDriver::CO2CM1106Read() {
   }
   return false;
 }
+#endif
 
+#if SLIB_HAS_SAIRS8
 bool UartDriver::senseAirS8Read() {
   _sensors.CO2Val = _sensors.s8->get_co2();  // Request CO2 (as ppm)
   if (_sensors.CO2Val > 0) {
@@ -222,6 +249,7 @@ bool UartDriver::senseAirS8Read() {
   }
   return false;
 }
+#endif
 
 /**
  * @brief read sensor data. Sensor selected.
@@ -229,37 +257,53 @@ bool UartDriver::senseAirS8Read() {
  */
 bool UartDriver::pmSensorRead() {
   switch (_sensors.dev_uart_type) {
+#if SLIB_HAS_PMS
     case Auto:
       return pmGenericRead();
       break;
+#endif
 
+#if SLIB_HAS_GCJA5
     case SGCJA5:
       return pmGCJA5Read();
       break;
+#endif
 
+#if SLIB_HAS_SDS011
     case SDS011:
       return pmSDS011Read();
       break;
+#endif
 
+#if SLIB_HAS_IKEAVK
     case IKEAVK:
       return pm1006Read();
       break;
+#endif
 
+#if SLIB_HAS_MHZ19
     case SMHZ19:
       return CO2Mhz19Read();
       break;
+#endif
 
+#if SLIB_HAS_CM1106
     case SCM1106:
       return CO2CM1106Read();
       break;
+#endif
 
+#if SLIB_HAS_SAIRS8
     case SAIRS8:
       return senseAirS8Read();
       break;
+#endif
 
+#if SLIB_HAS_PM5003T
     case P5003T:
       return pm5003TRead();
       break;
+#endif
 
     default:
       return false;
@@ -335,70 +379,89 @@ bool UartDriver::sensorSerialInit(u_int pms_type, int pms_rx, int pms_tx) {
 bool UartDriver::pmSensorAutoDetect(u_int pms_type) {
   delay(1000);  // sync serial
 
+#if SLIB_HAS_SPS30
   if (pms_type == SENSORS::SSPS30) {
     if (_sensors._sps30.beginUart()) {
       _sensors.dev_uart_type = SENSORS::SSPS30;
       return true;
     }
   }
+#endif
 
+#if SLIB_HAS_SDS011
   if (pms_type == SENSORS::SDS011) {
     if (pmSDS011Read()) {
       _sensors.dev_uart_type = SENSORS::SDS011;
       return true;
     }
   }
+#endif
 
+#if SLIB_HAS_IKEAVK
   if (pms_type == SENSORS::IKEAVK) {
     if (PM1006Init()) {
       _sensors.dev_uart_type = SENSORS::IKEAVK;
       return true;
     }
   }
+#endif
 
+#if SLIB_HAS_PM5003T
   if (pms_type == SENSORS::P5003T) {
     if (PM5003TInit()) {
       _sensors.dev_uart_type = SENSORS::P5003T;
       return true;
     }
   }
+#endif
 
+#if SLIB_HAS_MHZ19
   if (pms_type == SENSORS::SMHZ19) {
     if (CO2Mhz19Init()) {
       _sensors.dev_uart_type = SENSORS::SMHZ19;
       return true;
     }
   }
+#endif
 
+#if SLIB_HAS_CM1106
   if (pms_type == SENSORS::SCM1106) {
     if (CO2CM1106Init()) {
       _sensors.dev_uart_type = SENSORS::SCM1106;
       return true;
     }
   }
+#endif
 
+#if SLIB_HAS_SAIRS8
   if (pms_type == SENSORS::SAIRS8) {
     if (senseAirS8Init()) {
       _sensors.dev_uart_type = SENSORS::SAIRS8;
       return true;
     }
   }
+#endif
 
   if (pms_type <= SENSORS::SGCJA5) {
+#if SLIB_HAS_PMS
     if (pmGenericRead()) {
       _sensors.dev_uart_type = SENSORS::Auto;
       return true;
     }
+#endif
+#if SLIB_HAS_GCJA5
     delay(1000);  // sync serial
     if (pmGCJA5Read()) {
       _sensors.dev_uart_type = SENSORS::SGCJA5;
       return true;
     }
+#endif
   }
 
   return false;
 }
 
+#if SLIB_HAS_MHZ19
 bool UartDriver::CO2Mhz19Init() {
   _sensors.mhz19.begin(*_sensors._serial);
   _sensors.mhz19.autoCalibration(false);
@@ -408,20 +471,26 @@ bool UartDriver::CO2Mhz19Init() {
   _sensors.sensorRegister(SENSORS::SMHZ19);
   return true;
 }
+#endif
 
+#if SLIB_HAS_IKEAVK
 bool UartDriver::PM1006Init() {
   _sensors.pm1006 = new PM1006(*_sensors._serial);
   _sensors.sensorRegister(SENSORS::IKEAVK);
   return pm1006Read();
 }
+#endif
 
+#if SLIB_HAS_PM5003T
 bool UartDriver::PM5003TInit() {
   _sensors.pm5003t = new PMS5003T(*_sensors._serial);
   if (!_sensors.pm5003t->begin()) return false;
   _sensors.sensorRegister(SENSORS::P5003T);
   return true;
 }
+#endif
 
+#if SLIB_HAS_CM1106
 bool UartDriver::CO2CM1106Init() {
   _sensors.DEBUG("-->[SLIB] try to enable sensor\t: CM1106..");
   _sensors.cm1106 = new CM1106_UART(*_sensors._serial);
@@ -468,7 +537,9 @@ bool UartDriver::CO2CM1106Init() {
 
   return true;
 }
+#endif
 
+#if SLIB_HAS_SAIRS8
 bool UartDriver::senseAirS8Init() {
 // Second UART for a dedicated sensor (e.g. SenseAir S8 on AG_OPENAIR).
 // The PM sensor keeps the first UART, the S8 CO2 sensor uses the second one.
@@ -507,6 +578,7 @@ bool UartDriver::senseAirS8Init() {
 
   return true;
 }
+#endif
 
 /**
  * @brief Initialize the second UART for a dedicated sensor SenseAir S8

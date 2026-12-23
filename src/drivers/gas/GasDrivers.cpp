@@ -5,6 +5,7 @@
 
 #include "../../Sensors.hpp"
 
+#if SLIB_HAS_DFRGAS
 bool DfrobotGasDriver::beginGas(DFRobot_GAS_I2C &gas, uint8_t address, SENSORS sensor) {
   _sensors.sensorAnnounce(sensor);
   gas = DFRobot_GAS_I2C(&Wire, address);
@@ -189,7 +190,9 @@ float DfrobotGasDriver::humidityCompensation(float ppm, float humidity, uint8_t 
   if (compensated < 0.0f) return (scaled > 0.0f) ? scaled : 0.0f;
   return compensated;
 }
+#endif  // SLIB_HAS_DFRGAS
 
+#if SLIB_HAS_DFRCO
 bool DfrobotCoDriver::begin() {
   return beginGas(_sensors.dfrCO, DFROBOT_CO_I2C_ADDR, SENSORS::SDFRCO);
 }
@@ -197,7 +200,9 @@ bool DfrobotCoDriver::read() {
   if (!enabled()) return false;
   return readGas(_sensors.dfrCO, _sensors.co, DFRobot_GAS::CO, UNIT::CO);
 }
+#endif  // SLIB_HAS_DFRCO
 
+#if SLIB_HAS_DFRNH3
 bool DfrobotNh3Driver::begin() {
   return beginGas(_sensors.dfrNH3, DFROBOT_NH3_I2C_ADDR, SENSORS::SDFRNH3);
 }
@@ -205,7 +210,9 @@ bool DfrobotNh3Driver::read() {
   if (!enabled()) return false;
   return readGas(_sensors.dfrNH3, _sensors.nh3, DFRobot_GAS::NH3, UNIT::NH3);
 }
+#endif  // SLIB_HAS_DFRNH3
 
+#if SLIB_HAS_DFRNO2
 bool DfrobotNo2Driver::begin() {
   return beginGas(_sensors.dfrNO2, DFROBOT_NO2_I2C_ADDR, SENSORS::SDFRNO2);
 }
@@ -213,7 +220,9 @@ bool DfrobotNo2Driver::read() {
   if (!enabled()) return false;
   return readGas(_sensors.dfrNO2, _sensors.no2, DFRobot_GAS::NO2, UNIT::NO2);
 }
+#endif  // SLIB_HAS_DFRNO2
 
+#if SLIB_HAS_DFRO3
 bool DfrobotO3Driver::begin() {
   return beginGas(_sensors.dfrO3, DFROBOT_O3_I2C_ADDR, SENSORS::SDFRO3);
 }
@@ -221,3 +230,4 @@ bool DfrobotO3Driver::read() {
   if (!enabled()) return false;
   return readGas(_sensors.dfrO3, _sensors.o3, DFRobot_GAS::O3, UNIT::O3);
 }
+#endif  // SLIB_HAS_DFRO3

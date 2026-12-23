@@ -6,6 +6,7 @@
 
 #include "../../Sensors.hpp"
 
+#if SLIB_HAS_SPS30
 bool Sps30Driver::read() {
   if (!_sensors.isSensorRegistered(SENSORS::SSPS30)) return false;
   uint8_t ret, error_cnt = 0;
@@ -174,7 +175,9 @@ void Sps30Driver::deviceInfo() {
   sprintf(buf, "%d.%d", v.DRV_major, v.DRV_minor);
   _sensors.DEBUG("-->[SLIB] SPS30 Library level\t:", buf);
 }
+#endif  // SLIB_HAS_SPS30
 
+#if SLIB_HAS_GCJA5
 bool Gcja5Driver::begin() {
   _sensors.sensorAnnounce(SENSORS::SGCJA5);
 #ifndef Wire1
@@ -206,3 +209,4 @@ bool Gcja5Driver::read() {
   _sensors.unitRegister(UNIT::PM10);
   return true;
 }
+#endif  // SLIB_HAS_GCJA5

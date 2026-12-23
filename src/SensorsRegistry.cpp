@@ -362,5 +362,7 @@ void Sensors::resetAllVariables() {
   noiseLeValue = 0.0;
   noiseLnValue = 0.0;
   noiseLdenValue = 0.0;
+#if SLIB_HAS_CAJOE
   _geiger.clear();
+#endif
 }
